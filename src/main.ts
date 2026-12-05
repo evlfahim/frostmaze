@@ -28,13 +28,13 @@ app.innerHTML = `
       <h1>FrostMaze</h1>
       <p class="tagline">Warm tiles open paths. Frost blocks them.</p>
     </header>
-    <div class="hud">
+    <div class="hud" role="status" aria-live="polite" aria-atomic="true">
       <span id="hud-heat"></span>
       <span id="hud-tick"></span>
       <span id="hud-status"></span>
       <span id="hud-score"></span>
     </div>
-    <canvas id="board" aria-label="FrostMaze board"></canvas>
+    <canvas id="board" tabindex="0" role="img" aria-label="FrostMaze board. Use arrow keys or WASD to move."></canvas>
     <div class="controls">
       <button id="btn-restart" type="button">Restart</button>
       <button id="btn-path" type="button">Toggle path</button>
@@ -43,6 +43,7 @@ app.innerHTML = `
       <button id="btn-load" type="button">Load</button>
     </div>
     <p class="hint">Arrow keys / WASD to move · swipe on touch · Space to wait</p>
+    <p class="sr-only" id="sr-status" aria-live="polite"></p>
   </main>
 `;
 
@@ -51,6 +52,7 @@ const hudHeat = document.querySelector<HTMLSpanElement>('#hud-heat')!;
 const hudTick = document.querySelector<HTMLSpanElement>('#hud-tick')!;
 const hudStatus = document.querySelector<HTMLSpanElement>('#hud-status')!;
 const hudScore = document.querySelector<HTMLSpanElement>('#hud-score')!;
+const srStatus = document.querySelector<HTMLParagraphElement>('#sr-status')!;
 
 let showPath = false;
 
@@ -61,6 +63,7 @@ function render(): void {
   hudTick.textContent = `Tick: ${state.tick}`;
   hudStatus.textContent = state.status.toUpperCase();
   hudScore.textContent = `Score: ${computeScore(state).total}`;
+  srStatus.textContent = `Heat ${Math.round(state.player.heat)}, tick ${state.tick}, ${state.status}`;
 }
 
 function restart(): void {

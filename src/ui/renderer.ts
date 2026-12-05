@@ -9,14 +9,14 @@ export interface RenderOptions {
 }
 
 const ZONE_COLORS: Record<string, string> = {
-  frost: '#bfe3ff',
-  cool: '#8fd0f0',
+  frost: '#3568b0',
+  cool: '#7fc0e8',
   warm: '#ffd27a',
-  hot: '#ff9a5a',
+  hot: '#ff5e14',
 };
 const WALL_COLOR = '#1b2430';
-const PLAYER_COLOR = '#ffffff';
-const GOAL_COLOR = '#3ddc84';
+const PLAYER_COLOR = '#0b1220';
+const GOAL_COLOR = '#0b3d1e';
 
 export function drawGame(canvas: HTMLCanvasElement, state: GameState, opts: RenderOptions = {}): void {
   const ctx = canvas.getContext('2d');
@@ -60,7 +60,7 @@ export function drawGame(canvas: HTMLCanvasElement, state: GameState, opts: Rend
 
   // Player marker
   ctx.fillStyle = PLAYER_COLOR;
-  ctx.strokeStyle = '#0b1220';
+  ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.arc(state.player.x * cellSize + cellSize / 2, state.player.y * cellSize + cellSize / 2, cellSize * 0.34, 0, Math.PI * 2);
