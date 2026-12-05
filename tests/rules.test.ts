@@ -122,3 +122,34 @@ describe('integration with generated level', () => {
     expect(startCell.wall).toBe(false);
   });
 });
+
+describe('step win/lose/heat', () => {
+  it('costs 1 heat and advances tick', () => {
+    const g = flatGrid(5, 5, 50);
+    const s = createGame(g, { x: 1, y: 1 }, { x: 3, y: 3 });
+    const before = s.player.heat;
+    step(s);
+    expect(s.player.heat).toBe(before - 1);
+    expect(s.tick).toBe(1);
+  });
+  it('wins when player is on goal', () => {
+    const g = flatGrid(5, 5, 50);
+    const s = createGame(g, { x: 2, y: 2 }, { x: 2, y: 2 });
+    step(s);
+    expect(s.status).toBe('won');
+  });
+  it('loses when heat reaches 0', () => {
+    const g = flatGrid(5, 5, 50);
+    const s = createGame(g, { x: 1, y: 1 }, { x: 3, y: 3 }, 1);
+    step(s);
+    expect(s.status).toBe('lost');
+  });
+  it('does nothing when game is over', () => {
+    const g = flatGrid(5, 5, 50);
+    const s = createGame(g, { x: 1, y: 1 }, { x: 3, y: 3 });
+    s.status = 'won';
+    const tick = s.tick;
+    step(s);
+    expect(s.tick).toBe(tick);
+  });
+});

@@ -81,6 +81,8 @@ function render(): void {
   hudStatus.textContent = state.status.toUpperCase();
   hudScore.textContent = `Score: ${computeScore(state).total}`;
   srStatus.textContent = `Level ${level}, heat ${Math.round(state.player.heat)}, tick ${state.tick}, ${state.status}`;
+  const replayBtn = document.querySelector<HTMLButtonElement>('#btn-replay')!;
+  replayBtn.disabled = history.length === 0;
 }
 
 function persist(): void {

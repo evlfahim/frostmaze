@@ -43,4 +43,4 @@ Keep src/core pure (no DOM): export createGame, step, move, setHeatSource, getTe
 - [x] 12. Fix the default level/start cell so the start is walkable and the goal is reachable (e.g., guarantee a warm tile near start or widen the warmth-melt rule)
 - [x] 13. Add the promised core exports setHeatSource and getPathCost (and wire getTemperature into the loop)
 - [x] 14. Wire heat sources/drains into the game loop and UI so the map changes over time, and add level progression with increasing cold/limited heat budget
-- [ ] 15. Make step() cost heat/time and check win/lose, and expose replay in the UI
+- [x] 15. Make step() cost heat/time and check win/lose, and expose replay in the UI
