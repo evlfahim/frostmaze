@@ -1,60 +1,82 @@
-import './style.css'
-import heroImg from './assets/hero.png'
-import typescriptLogo from './assets/typescript.svg'
-import viteLogo from './assets/vite.svg'
-import { setupCounter } from './counter.ts'
+import './style.css';
+import { generateLevel, startGoal } from './core/generate';
+import { createGame, move, step } from './core/rules';
+import { findPath } from './core/path';
+import { computeScore } from './core/score';
+import type { GameState } from './core/types';
+import { drawGame } from './ui/renderer';
+import { attachInput } from './ui/input';
 
-document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
-<section id="center">
-  <div class="hero">
-    <img src="${heroImg}" class="base" width="170" height="179">
-    <img src="${typescriptLogo}" class="framework" alt="TypeScript logo"/>
-    <img src="${viteLogo}" class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/main.ts</code> and save to test <code>HMR</code></p>
-  </div>
-  <button id="counter" type="button" class="counter"></button>
-</section>
+const SEED = 42;
+const WIDTH = 21;
+const HEIGHT = 15;
 
-<div class="ticks"></div>
+function newGame(): GameState {
+  const grid = generateLevel({ width: WIDTH, height: HEIGHT, seed: SEED });
+  const { start, goal } = startGoal(grid);
+  return createGame(grid, start, goal);
+}
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#documentation-icon"></use></svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank">
-          <img class="logo" src="${viteLogo}" alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://www.typescriptlang.org" target="_blank">
-          <img class="button-icon" src="${typescriptLogo}" alt="">
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#social-icon"></use></svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li><a href="https://github.com/vitejs/vite" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#github-icon"></use></svg>GitHub</a></li>
-      <li><a href="https://chat.vite.dev/" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#discord-icon"></use></svg>Discord</a></li>
-      <li><a href="https://x.com/vite_js" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#x-icon"></use></svg>X.com</a></li>
-      <li><a href="https://bsky.app/profile/vite.dev" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#bluesky-icon"></use></svg>Bluesky</a></li>
-    </ul>
-  </div>
-</section>
+let state = newGame();
 
-<div class="ticks"></div>
-<section id="spacer"></section>
-`
+const app = document.querySelector<HTMLDivElement>('#app')!;
+app.innerHTML = `
+  <main class="wrap">
+    <header>
+      <h1>FrostMaze</h1>
+      <p class="tagline">Warm tiles open paths. Frost blocks them.</p>
+    </header>
+    <div class="hud">
+      <span id="hud-heat"></span>
+      <span id="hud-tick"></span>
+      <span id="hud-status"></span>
+      <span id="hud-score"></span>
+    </div>
+    <canvas id="board" aria-label="FrostMaze board"></canvas>
+    <div class="controls">
+      <button id="btn-restart" type="button">Restart</button>
+      <button id="btn-path" type="button">Toggle path</button>
+      <button id="btn-wait" type="button">Wait</button>
+    </div>
+    <p class="hint">Arrow keys / WASD to move · swipe on touch · Space to wait</p>
+  </main>
+`;
 
-setupCounter(document.querySelector<HTMLButtonElement>('#counter')!)
+const canvas = document.querySelector<HTMLCanvasElement>('#board')!;
+const hudHeat = document.querySelector<HTMLSpanElement>('#hud-heat')!;
+const hudTick = document.querySelector<HTMLSpanElement>('#hud-tick')!;
+const hudStatus = document.querySelector<HTMLSpanElement>('#hud-status')!;
+const hudScore = document.querySelector<HTMLSpanElement>('#hud-score')!;
+
+let showPath = false;
+
+function render(): void {
+  const path = showPath ? findPath(state.grid, state.player, state.goal).path : undefined;
+  drawGame(canvas, state, { showPath, path });
+  hudHeat.textContent = `Heat: ${Math.round(state.player.heat)}`;
+  hudTick.textContent = `Tick: ${state.tick}`;
+  hudStatus.textContent = state.status.toUpperCase();
+  hudScore.textContent = `Score: ${computeScore(state).total}`;
+}
+
+function restart(): void {
+  state = newGame();
+  render();
+}
+
+document.querySelector<HTMLButtonElement>('#btn-restart')!.addEventListener('click', restart);
+document.querySelector<HTMLButtonElement>('#btn-path')!.addEventListener('click', () => {
+  showPath = !showPath;
+  render();
+});
+document.querySelector<HTMLButtonElement>('#btn-wait')!.addEventListener('click', () => {
+  step(state);
+  render();
+});
+
+attachInput(canvas, {
+  onMove: (dir) => { move(state, dir); render(); },
+  onWait: () => { step(state); render(); },
+});
+
+render();
