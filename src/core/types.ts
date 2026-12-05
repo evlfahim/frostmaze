@@ -72,5 +72,9 @@ export interface GameState {
   tick: number;
   status: 'playing' | 'won' | 'lost';
   stats: RunStats;
+  /** Active heat sources/drains driving the temperature field. */
+  sources: HeatSource[];
 }
 
+
+// Re-export HeatSource for convenience (already exported above).

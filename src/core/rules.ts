@@ -1,7 +1,8 @@
 // Player movement, frost blocking, and warm-tile opening rules. Pure, no DOM.
-import type { Direction, GameState, Grid, Vec2 } from './types';
+import type { Direction, GameState, Grid, HeatSource, Vec2 } from './types';
 import { DIRECTIONS } from './types';
 import { getCell, neighborsOf, zoneOf } from './grid';
+import { getTemperature } from './heat';
 
 export const START_HEAT = 100;
 export const FROST_THRESHOLD = 20;
@@ -13,7 +14,7 @@ export interface MoveResult {
 }
 
 /** Create a fresh game state from a generated grid. */
-export function createGame(grid: Grid, start: Vec2, goal: Vec2, heat = START_HEAT): GameState {
+export function createGame(grid: Grid, start: Vec2, goal: Vec2, heat = START_HEAT, sources: HeatSource[] = []): GameState {
   return {
     grid,
     player: { x: start.x, y: start.y, heat },
@@ -22,6 +23,7 @@ export function createGame(grid: Grid, start: Vec2, goal: Vec2, heat = START_HEA
     tick: 0,
     status: 'playing',
     stats: { frostExposure: 0, moves: 0 },
+    sources: sources.map((s) => ({ ...s })),
   };
 }
 
@@ -86,7 +88,7 @@ export function move(state: GameState, dir: Direction): MoveResult {
   state.player.y = ny;
   state.tick += 1;
   state.stats.moves += 1;
-  const zone = zoneOf(cell.temperature);
+  const zone = zoneOf(getTemperature(state.grid, nx, ny));
   if (zone === 'frost') state.stats.frostExposure += 1;
 
   if (nx === state.goal.x && ny === state.goal.y) {
@@ -105,6 +107,6 @@ export function step(state: GameState): GameState {
   if (state.status !== 'playing') return state;
   state.tick += 1;
   const cell = getCell(state.grid, state.player.x, state.player.y);
-  if (cell && zoneOf(cell.temperature) === 'frost') state.stats.frostExposure += 1;
+  if (cell && zoneOf(getTemperature(state.grid, state.player.x, state.player.y)) === 'frost') state.stats.frostExposure += 1;
   return state;
 }

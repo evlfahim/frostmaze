@@ -30,6 +30,7 @@ export function restore(snap: GameSnapshot): GameState {
     tick: snap.tick ?? 0,
     status: snap.status ?? 'playing',
     stats: { frostExposure: snap.stats?.frostExposure ?? 0, moves: snap.stats?.moves ?? 0 },
+    sources: Array.isArray(snap.sources) ? snap.sources.map((s) => ({ id: s.id, x: s.x, y: s.y, rate: s.rate, radius: s.radius })) : [],
   };
 }
 

@@ -82,3 +82,8 @@ export function checkCompletion(state: GameState): 'playing' | 'won' | 'lost' {
   }
   return 'playing';
 }
+
+/** Heat cost of the cheapest path from start to goal (Infinity if unreachable). */
+export function getPathCost(grid: Grid, start: Vec2, goal: Vec2): number {
+  return findPath(grid, start, goal).cost;
+}

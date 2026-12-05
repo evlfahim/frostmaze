@@ -54,3 +54,14 @@ export function addSource(sources: HeatSource[], source: HeatSource): HeatSource
 export function removeSource(sources: HeatSource[], id: string): HeatSource[] {
   return sources.filter((s) => s.id !== id);
 }
+
+/**
+ * Add or update a heat source on a game state (matched by id).
+ * Returns the updated state (mutated).
+ */
+export function setHeatSource(state: import('./types').GameState, source: HeatSource): import('./types').GameState {
+  const idx = state.sources.findIndex((s) => s.id === source.id);
+  if (idx >= 0) state.sources[idx] = { ...source };
+  else state.sources.push({ ...source });
+  return state;
+}
