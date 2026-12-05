@@ -37,6 +37,6 @@ Keep src/core pure (no DOM): export createGame, step, move, setHeatSource, getTe
 - [x] 6. Implement heat-aware pathfinding and level completion checks; run npx vitest run tests/path.test.ts
 - [x] 7. Add scoring for heat efficiency, time, and frost exposure; run npx vitest run tests/score.test.ts
 - [x] 8. Build canvas renderer and input handling in src/ui; run npm run build
-- [ ] 9. Add local save/restore and seeded replay; run npx vitest run tests/save.test.ts
+- [x] 9. Add local save/restore and seeded replay; run npx vitest run tests/save.test.ts
 - [ ] 10. Add accessibility pass: keyboard controls, reduced motion, contrast checks; run npm run build && npm test -- --run
 - [ ] 11. Write README with run instructions, controls, level format, core API, and plugin wrapping steps

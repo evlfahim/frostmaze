@@ -3,6 +3,7 @@ import { generateLevel, startGoal } from './core/generate';
 import { createGame, move, step } from './core/rules';
 import { findPath } from './core/path';
 import { computeScore } from './core/score';
+import { saveToStorage, loadFromStorage } from './core/save';
 import type { GameState } from './core/types';
 import { drawGame } from './ui/renderer';
 import { attachInput } from './ui/input';
@@ -17,7 +18,8 @@ function newGame(): GameState {
   return createGame(grid, start, goal);
 }
 
-let state = newGame();
+const SAVE_KEY = 'frostmaze-save';
+let state = loadFromStorage(localStorage, SAVE_KEY) ?? newGame();
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
@@ -37,6 +39,8 @@ app.innerHTML = `
       <button id="btn-restart" type="button">Restart</button>
       <button id="btn-path" type="button">Toggle path</button>
       <button id="btn-wait" type="button">Wait</button>
+      <button id="btn-save" type="button">Save</button>
+      <button id="btn-load" type="button">Load</button>
     </div>
     <p class="hint">Arrow keys / WASD to move · swipe on touch · Space to wait</p>
   </main>
@@ -61,7 +65,12 @@ function render(): void {
 
 function restart(): void {
   state = newGame();
+  saveToStorage(state, localStorage, SAVE_KEY);
   render();
+}
+
+function persist(): void {
+  saveToStorage(state, localStorage, SAVE_KEY);
 }
 
 document.querySelector<HTMLButtonElement>('#btn-restart')!.addEventListener('click', restart);
@@ -71,12 +80,21 @@ document.querySelector<HTMLButtonElement>('#btn-path')!.addEventListener('click'
 });
 document.querySelector<HTMLButtonElement>('#btn-wait')!.addEventListener('click', () => {
   step(state);
+  persist();
   render();
+});
+document.querySelector<HTMLButtonElement>('#btn-save')!.addEventListener('click', () => {
+  persist();
+  render();
+});
+document.querySelector<HTMLButtonElement>('#btn-load')!.addEventListener('click', () => {
+  const loaded = loadFromStorage(localStorage, SAVE_KEY);
+  if (loaded) { state = loaded; render(); }
 });
 
 attachInput(canvas, {
-  onMove: (dir) => { move(state, dir); render(); },
-  onWait: () => { step(state); render(); },
+  onMove: (dir) => { move(state, dir); persist(); render(); },
+  onWait: () => { step(state); persist(); render(); },
 });
 
 render();
