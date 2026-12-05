@@ -57,6 +57,13 @@ export interface PlayerState {
   heat: number;
 }
 
+/** Per-run stats tracked by the core (not part of the grid). */
+export interface RunStats {
+  /** Number of ticks spent in frost-zone cells. */
+  frostExposure: number;
+  /** Total moves made. */
+  moves: number;
+}
 export interface GameState {
   grid: Grid;
   player: PlayerState;
@@ -64,4 +71,6 @@ export interface GameState {
   goal: Vec2;
   tick: number;
   status: 'playing' | 'won' | 'lost';
+  stats: RunStats;
 }
+

@@ -21,6 +21,7 @@ export function createGame(grid: Grid, start: Vec2, goal: Vec2, heat = START_HEA
     goal: { ...goal },
     tick: 0,
     status: 'playing',
+    stats: { frostExposure: 0, moves: 0 },
   };
 }
 
@@ -84,6 +85,9 @@ export function move(state: GameState, dir: Direction): MoveResult {
   state.player.x = nx;
   state.player.y = ny;
   state.tick += 1;
+  state.stats.moves += 1;
+  const zone = zoneOf(cell.temperature);
+  if (zone === 'frost') state.stats.frostExposure += 1;
 
   if (nx === state.goal.x && ny === state.goal.y) {
     state.status = 'won';
@@ -100,5 +104,7 @@ export function move(state: GameState, dir: Direction): MoveResult {
 export function step(state: GameState): GameState {
   if (state.status !== 'playing') return state;
   state.tick += 1;
+  const cell = getCell(state.grid, state.player.x, state.player.y);
+  if (cell && zoneOf(cell.temperature) === 'frost') state.stats.frostExposure += 1;
   return state;
 }
