@@ -29,7 +29,7 @@ TypeScript + Vite + Vitest, plain web, no paid services; core in src/core, UI in
 Keep src/core pure (no DOM): export createGame, step, move, setHeatSource, getTemperature, getPathCost, and snapshot/restore. Wrap it as a plugin by importing the core package and injecting a canvas/DOM renderer or host API; the host supplies input and rendering while FrostMaze owns rules and state.
 
 ## Steps
-- [ ] 1. Set up project: npm create vite@latest frostmaze -- --template vanilla-ts && cd frostmaze && npm install && npm install -D vitest && npm test -- --run
+- [x] 1. Set up project: npm create vite@latest frostmaze -- --template vanilla-ts && cd frostmaze && npm install && npm install -D vitest && npm test -- --run
 - [ ] 2. Add src/core/types.ts and src/core/grid.ts with seeded maze and temperature types; run npx vitest run tests/grid.test.ts
 - [ ] 3. Implement maze generation and temperature field; run npx vitest run tests/generate.test.ts
 - [ ] 4. Implement heat propagation from sources and drains; run npx vitest run tests/heat.test.ts
