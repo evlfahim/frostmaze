@@ -1,48 +1,65 @@
 # FrostMaze
 
-A browser maze where movement, fog, and scoring are driven by a live temperature field: warm tiles open paths and frost blocks them. Temperature is the mechanic, not decoration.
+A browser maze where movement, fog, and scoring are driven by a live temperature field — warm tiles open paths and frost blocks them, so temperature is the mechanic, not decoration.
 
-## Quick start
+## Why FrostMaze
+
+| Generic maze | Static grid puzzle | Single-path maze | FrostMaze |
+|---|---|---|---|
+| Temperature is decoration | No dynamic heat model | No risk/reward around cold zones | Temperature drives movement, fog, and score |
+| One path, no heat cost | Fixed layout | Fixed layout | Heat sources/drains change the map over time |
+| Decorative cold | — | — | Risk/reward: warm tiles regen heat, frost blocks paths |
+| Tangled with rendering | — | — | Pure core (`src/core`), DOM-free, plugin-ready |
+
+## Features
+
+- Seeded, deterministic maze generation (recursive backtracker)
+- Temperature grid with frost / cool / warm / hot zones
+- Heat sources and drains that change the map every tick
+- Heat-aware pathfinding (Dijkstra over heat cost, not steps)
+- Goal requires reaching the warm exit while avoiding freeze-out
+- Level progression: increasing cold, limited heat budget
+- Score from heat efficiency, time, and frost exposure
+- Keyboard + touch controls, reduced-motion and high-contrast support
+- Local save/restore and seeded replay of runs
+- Pure core logic separate from the canvas UI
+
+## Install and run
 
 ```bash
 npm install
 npm run dev      # dev server
 npm run build    # type-check + production build (dist/)
-npm test         # run the Vitest suite
+npm run preview  # preview the production build
+```
+
+## Tests
+
+```bash
+npm test         # Vitest suite (tests/)
 ```
 
 ## Controls
 
-- **Arrow keys / WASD** — move (up/down/left/right)
+- **Arrow keys / WASD** — move
 - **Space** — wait one tick (advances time, may increase frost exposure)
 - **Touch** — swipe on the canvas
-- **Buttons** — Restart, Toggle path (show heat-aware route), Wait, Save, Load
-- Reduced-motion and high-contrast preferences are respected via CSS media queries; the canvas is focusable and the HUD is announced via `aria-live`.
+- **Buttons** — Restart, Toggle path, Wait, Save, Load, Replay, Next level
 
 ## How it plays
 
-- The maze is generated deterministically from a seed (recursive backtracker, odd dimensions).
-- A temperature field is assigned per cell: colder toward the top-left, warmer toward the bottom-right, with seeded noise.
 - Zones: **frost** (<20), **cool** (20–44), **warm** (45–69), **hot** (≥70).
-- **Frost blocks movement** unless the frost tile is adjacent to a warm/hot tile (warmth melts it).
-- Moving costs heat (cool tiles cost 2, others 1); warm tiles regen +2 heat, hot tiles +4 (capped at the 100-heat budget).
-- Reaching the goal tile wins; running out of heat loses.
-- Heat sources/drains (`HeatSource`) are applied every tick via `propagateHeat`, so the map changes over time.
-- `step()` (wait) costs 1 heat and advances the temperature field; it can win or lose the game.
-- Level progression: `levelDef(level)` / `generateLevelFor(level)` produce increasing cold and a limited heat budget (`heatBudget`), with deterministic sources.
+- Frost blocks movement unless adjacent to a warm/hot tile (warmth melts it).
+- Moving costs heat (cool tiles cost 2, others 1); warm tiles regen +2 heat, hot tiles +4 (capped at the heat budget).
+- Reaching the goal wins; running out of heat loses.
+- Heat sources/drains propagate every tick, so the map changes over time.
 - Score (0–1000): 50% heat efficiency, 30% time, 20% frost-exposure penalty.
 
 ## Level format
 
-A level is a `MazeConfig`:
+A level is a `MazeConfig`: `{ width, height, seed }` (odd dimensions). `generateLevel(config)` returns a `Grid` (`{ width, height, seed, cells }`); each `Cell` is `{ x, y, wall, temperature }`. `startGoal(grid)` returns start `(1,1)` and goal `(width-2, height-2)`.
 
-```ts
-{ width: number; height: number; seed: number } // odd width/height
-```
-
-`generateLevel(config)` returns a `Grid` (`{ width, height, seed, cells }`). Each `Cell` is `{ x, y, wall, temperature }`. `startGoal(grid)` returns the start `(1,1)` and goal `(width-2, height-2)`.
-
-Heat sources/drains are `HeatSource` objects: `{ id, x, y, rate, radius }`. `propagateHeat(grid, sources, ticks)` applies them with linear falloff and clamps temperatures to [0, 100].
+Heat sources/drains are `HeatSource` objects: `{ id, x, y, rate, radius }`. `propagateHeat(grid, sources, ticks)` applies them with linear falloff, clamped to [0, 100].
 
 ## Core API (`src/core`, pure, no DOM)
 
@@ -51,7 +68,7 @@ Heat sources/drains are `HeatSource` objects: `{ id, x, y, rate, radius }`. `pro
 - `heat.ts` — `propagateHeat`, `getTemperature`, `addSource`, `removeSource`, `setHeatSource`
 - `levels.ts` — `levelDef`, `generateLevelFor`
 - `rules.ts` — `createGame`, `isWalkable`, `moveCost`, `heatRegen`, `move`, `step`, `START_HEAT`, `FROST_THRESHOLD`
-- `path.ts` — `findPath` (Dijkstra over heat cost), `isGoalReachable`, `checkCompletion`, `getPathCost`
+- `path.ts` — `findPath`, `isGoalReachable`, `checkCompletion`, `getPathCost`
 - `score.ts` — `computeScore`, `score`
 - `save.ts` — `snapshot`, `restore`, `serialize`, `deserialize`, `saveToStorage`, `loadFromStorage`, `replay`, `replayJson`
 
