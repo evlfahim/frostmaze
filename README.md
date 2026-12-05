@@ -27,6 +27,9 @@ npm test         # run the Vitest suite
 - **Frost blocks movement** unless the frost tile is adjacent to a warm/hot tile (warmth melts it).
 - Moving costs heat (cool tiles cost 2, others 1); warm tiles regen +2 heat, hot tiles +4 (capped at the 100-heat budget).
 - Reaching the goal tile wins; running out of heat loses.
+- Heat sources/drains (`HeatSource`) are applied every tick via `propagateHeat`, so the map changes over time.
+- `step()` (wait) costs 1 heat and advances the temperature field; it can win or lose the game.
+- Level progression: `levelDef(level)` / `generateLevelFor(level)` produce increasing cold and a limited heat budget (`heatBudget`), with deterministic sources.
 - Score (0–1000): 50% heat efficiency, 30% time, 20% frost-exposure penalty.
 
 ## Level format
@@ -45,9 +48,10 @@ Heat sources/drains are `HeatSource` objects: `{ id, x, y, rate, radius }`. `pro
 
 - `generate.ts` — `generateMaze`, `assignTemperatureField`, `generateLevel`, `startGoal`
 - `grid.ts` — `createRng`, `createGrid`, `getCell`, `setCell`, `neighborsOf`, `zoneOf`, `inBounds`, `indexOf`
-- `heat.ts` — `propagateHeat`, `getTemperature`, `addSource`, `removeSource`
+- `heat.ts` — `propagateHeat`, `getTemperature`, `addSource`, `removeSource`, `setHeatSource`
+- `levels.ts` — `levelDef`, `generateLevelFor`
 - `rules.ts` — `createGame`, `isWalkable`, `moveCost`, `heatRegen`, `move`, `step`, `START_HEAT`, `FROST_THRESHOLD`
-- `path.ts` — `findPath` (Dijkstra over heat cost), `isGoalReachable`, `checkCompletion`
+- `path.ts` — `findPath` (Dijkstra over heat cost), `isGoalReachable`, `checkCompletion`, `getPathCost`
 - `score.ts` — `computeScore`, `score`
 - `save.ts` — `snapshot`, `restore`, `serialize`, `deserialize`, `saveToStorage`, `loadFromStorage`, `replay`, `replayJson`
 

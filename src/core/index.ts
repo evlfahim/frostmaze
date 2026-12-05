@@ -7,3 +7,4 @@ export * from './rules';
 export * from './path';
 export * from './score';
 export * from './save';
+export * from './levels';

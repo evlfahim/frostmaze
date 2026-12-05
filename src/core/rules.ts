@@ -2,7 +2,7 @@
 import type { Direction, GameState, Grid, HeatSource, Vec2 } from './types';
 import { DIRECTIONS } from './types';
 import { getCell, neighborsOf, zoneOf } from './grid';
-import { getTemperature } from './heat';
+import { getTemperature, propagateHeat } from './heat';
 
 export const START_HEAT = 100;
 export const FROST_THRESHOLD = 20;
@@ -80,6 +80,8 @@ export function move(state: GameState, dir: Direction): MoveResult {
   const cost = moveCost(state.grid, nx, ny);
   if (state.player.heat < cost) {
     state.status = 'lost';
+    state.tick += 1;
+    propagateHeat(state.grid, state.sources, 1);
     return { state, moved: false, reason: 'no-heat' };
   }
   state.player.heat -= cost;
@@ -88,6 +90,7 @@ export function move(state: GameState, dir: Direction): MoveResult {
   state.player.y = ny;
   state.tick += 1;
   state.stats.moves += 1;
+  propagateHeat(state.grid, state.sources, 1);
   const zone = zoneOf(getTemperature(state.grid, nx, ny));
   if (zone === 'frost') state.stats.frostExposure += 1;
 
@@ -102,11 +105,22 @@ export function move(state: GameState, dir: Direction): MoveResult {
   return { state, moved: true, reason: 'ok' };
 }
 
-/** Advance one tick without moving (e.g. waiting). */
+/** Advance one tick without moving (e.g. waiting). Costs heat and time. */
 export function step(state: GameState): GameState {
   if (state.status !== 'playing') return state;
   state.tick += 1;
-  const cell = getCell(state.grid, state.player.x, state.player.y);
-  if (cell && zoneOf(getTemperature(state.grid, state.player.x, state.player.y)) === 'frost') state.stats.frostExposure += 1;
+  propagateHeat(state.grid, state.sources, 1);
+  // Waiting costs 1 heat (time pressure).
+  state.player.heat = Math.max(0, state.player.heat - 1);
+  const zone = zoneOf(getTemperature(state.grid, state.player.x, state.player.y));
+  if (zone === 'frost') state.stats.frostExposure += 1;
+  if (state.player.x === state.goal.x && state.player.y === state.goal.y) {
+    state.status = 'won';
+    return state;
+  }
+  if (state.player.heat <= 0) {
+    state.status = 'lost';
+    return state;
+  }
   return state;
 }

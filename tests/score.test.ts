@@ -35,7 +35,7 @@ describe('computeScore', () => {
 
   it('decays time score with ticks', () => {
     const g = flatGrid(3, 3, 80);
-    const s = createGame(g, { x: 1, y: 1 }, { x: 1, y: 1 });
+    const s = createGame(g, { x: 1, y: 1 }, { x: 2, y: 2 });
     for (let i = 0; i < 100; i++) step(s);
     const b = computeScore(s);
     expect(b.timeScore).toBeCloseTo(0.5);
@@ -43,7 +43,7 @@ describe('computeScore', () => {
 
   it('penalizes frost exposure', () => {
     const g = flatGrid(3, 3, 10); // frost
-    const s = createGame(g, { x: 1, y: 1 }, { x: 1, y: 1 });
+    const s = createGame(g, { x: 1, y: 1 }, { x: 2, y: 2 });
     // frost cells are blocked unless adjacent to warm/hot; force exposure via step
     for (let i = 0; i < 25; i++) step(s);
     const b = computeScore(s);
