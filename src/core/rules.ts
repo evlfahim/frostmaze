@@ -31,12 +31,12 @@ export function isWalkable(grid: Grid, x: number, y: number): boolean {
   if (!cell || cell.wall) return false;
   const zone = zoneOf(cell.temperature);
   if (zone !== 'frost') return true;
-  // Warmth melts frost: a frost tile next to a warm/hot floor tile is passable.
+  // Warmth melts frost: a frost tile next to a cool/warm/hot floor tile is passable.
   return neighborsOf(grid, x, y).some((n) => {
     const nc = getCell(grid, n.x, n.y);
     if (!nc || nc.wall) return false;
     const nz = zoneOf(nc.temperature);
-    return nz === 'warm' || nz === 'hot';
+    return nz === 'cool' || nz === 'warm' || nz === 'hot';
   });
 }
 

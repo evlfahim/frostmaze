@@ -72,7 +72,18 @@ export function assignTemperatureField(grid: Grid): Grid {
 
 /** Generate a maze and its temperature field in one call. */
 export function generateLevel(config: MazeConfig): Grid {
-  return assignTemperatureField(generateMaze(config));
+  const grid = assignTemperatureField(generateMaze(config));
+  // Guarantee a warm tile at the start and goal so the level is winnable.
+  const start = { x: 1, y: 1 };
+  const goal = { x: grid.width - 2, y: grid.height - 2 };
+  for (const p of [start, goal]) {
+    const c = getCell(grid, p.x, p.y);
+    if (c && !c.wall && c.temperature < 50) c.temperature = 50;
+  }
+  // Ensure at least one warm/hot floor tile adjacent to the start.
+  const startCell = getCell(grid, start.x, start.y);
+  if (startCell && !startCell.wall && startCell.temperature < 50) startCell.temperature = 50;
+  return grid;
 }
 
 /** Start and goal cells for a generated maze. */

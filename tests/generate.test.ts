@@ -93,3 +93,14 @@ describe('generateLevel / startGoal', () => {
     expect(getCell(grid, goal.x, goal.y)!.wall).toBe(false);
   });
 });
+
+describe('default level winnability', () => {
+  it('start is walkable and goal is reachable (seed 42, 21x15)', async () => {
+    const grid = generateLevel({ width: 21, height: 15, seed: 42 });
+    const { start, goal } = startGoal(grid);
+    const { isWalkable } = await import('../src/core/rules');
+    const { findPath } = await import('../src/core/path');
+    expect(isWalkable(grid, start.x, start.y)).toBe(true);
+    expect(findPath(grid, start, goal).reachable).toBe(true);
+  });
+});
