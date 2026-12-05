@@ -1,0 +1,1 @@
+- 2026-12-05 06:26 Step 1 done: Scaffolded Vite + TypeScript (vanilla-ts) project at repo root (renamed to frostmaze, title FrostMaze), restored original .gitignore, installed vitest, added "test": "vitest run" script. Verified: npm test passes (smoke test), npm run build succeeds. Removed smoke test; tests/ dir will be created by later steps.

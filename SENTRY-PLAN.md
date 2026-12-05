@@ -30,7 +30,7 @@ Keep src/core pure (no DOM): export createGame, step, move, setHeatSource, getTe
 
 ## Steps
 - [x] 1. Set up project: npm create vite@latest frostmaze -- --template vanilla-ts && cd frostmaze && npm install && npm install -D vitest && npm test -- --run
-- [ ] 2. Add src/core/types.ts and src/core/grid.ts with seeded maze and temperature types; run npx vitest run tests/grid.test.ts
+- [x] 2. Add src/core/types.ts and src/core/grid.ts with seeded maze and temperature types; run npx vitest run tests/grid.test.ts
 - [ ] 3. Implement maze generation and temperature field; run npx vitest run tests/generate.test.ts
 - [ ] 4. Implement heat propagation from sources and drains; run npx vitest run tests/heat.test.ts
 - [ ] 5. Implement player movement, frost blocking, and warm-tile opening rules; run npx vitest run tests/rules.test.ts
